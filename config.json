@@ -1,0 +1,140 @@
+{
+  "staffRoleId": "",
+  "logChannelId": "",
+  "maxOpenPerType": 1,
+  "panel": {
+    "authorName": "</> LEARNING CODE • SUPPORT & STORE",
+    "title": "⚡ Open a Ticket — Terminal",
+    "description": "```ansi\n\u001b[1;36mroot@learning-code\u001b[0m:\u001b[1;35m~/tickets\u001b[0m$ ./open-ticket --select\n\u001b[1;32m✔ [ONLINE]\u001b[0m \u001b[0;37mHệ thống nâng cấp & hỗ trợ lập trình 24/7\u001b[0m\n\u001b[1;33m➜ Chọn đúng mục bên dưới để bot khởi tạo kênh riêng tư.\u001b[0m\n```",
+    "color": "#00E5FF",
+    "useBotAvatar": true,
+    "thumbnailUrl": "",
+    "imageUrl": "",
+    "fields": [
+      {
+        "name": "🛒 `Buy` — Mua hàng & Nâng cấp",
+        "value": "• Nâng cấp **Google AI Pro (Gemini Pro)**\n• Nâng chính chủ Email / Cấp tài khoản mới\n• Kênh riêng tư — chỉ bạn & Admin thấy",
+        "inline": true
+      },
+      {
+        "name": "🛠️ `Support` — Hỗ trợ Code",
+        "value": "• Debug **Python, C++, JS, Web, Linux...**\n• Hướng dẫn bài tập & cài đặt môi trường\n• Hỗ trợ đơn hàng & bảo hành nhanh chóng",
+        "inline": true
+      },
+      {
+        "name": "📌 Lưu ý trước khi mở Ticket",
+        "value": "> `01` Điền đầy đủ **Form** hiện lên sau khi bấm nút để được xử lý nhanh nhất.\n> `02` **Không gửi mật khẩu Google** khi nâng cấp chính chủ qua Family.\n> `03` Mỗi người mở tối đa **1 ticket / mục** để tránh spam.",
+        "inline": false
+      }
+    ],
+    "footerText": "Ticket Code • Chọn Buy hoặc Support bên dưới để bắt đầu"
+  },
+  "tickets": {
+    "buy": {
+      "label": "Buy",
+      "buttonStyle": "Success",
+      "emoji": "🛒",
+      "channelPrefix": "buy",
+      "categoryId": "1575499897480683650",
+      "staffRoleId": "1575499604596621382",
+      "adminOnly": false,
+      "logChannelId": "1575499901666730135",
+      "pingStaff": true,
+      "welcome": {
+        "title": "💎 Đăng ký nâng cấp Google AI Pro (Gemini Pro)",
+        "description": "Chào {user}, cảm ơn bạn đã mở ticket mua **Google AI Pro (Gemini Pro)**!\n\nThông tin đơn hàng bạn vừa điền đã được gửi ngay bên dưới. Vui lòng kiểm tra lại cho chính xác:\n> • **Gói đăng ký:** 1 Tháng / 3 Tháng / 1 Năm\n> • **Hình thức nâng cấp:** Nâng chính chủ qua Email / Cấp tài khoản mới\n> • **Phương thức thanh toán:** Chuyển khoản ngân hàng (QR) / Momo\n\n---\n**📌 Lưu ý quan trọng:**\n• **KHÔNG gửi mật khẩu Google** nếu bạn chọn hình thức nâng chính chủ qua lời mời nhóm (Family).\n• Admin sẽ kiểm tra đơn và gửi **mã QR thanh toán** kèm hướng dẫn kích hoạt ngay trong ít phút.\n• Sau khi chuyển khoản, vui lòng gửi **ảnh bill** trực tiếp vào kênh này.",
+        "color": "#ed4245",
+        "imageUrl": "",
+        "thumbnailUrl": "",
+        "footerText": "Google AI Pro (Gemini Pro) • Hỗ trợ kích hoạt nhanh"
+      },
+      "form": {
+        "enabled": true,
+        "title": "Đăng ký mua Google AI Pro (Gemini Pro)",
+        "fields": [
+          {
+            "id": "package",
+            "label": "Gói đăng ký Gemini Pro",
+            "placeholder": "VD: 1 Tháng / 3 Tháng / 1 Năm",
+            "style": "Short",
+            "required": true,
+            "maxLength": 100
+          },
+          {
+            "id": "upgrade_type",
+            "label": "Hình thức nâng cấp",
+            "placeholder": "Nâng chính chủ qua Email / Cấp tài khoản mới",
+            "style": "Short",
+            "required": true,
+            "maxLength": 100
+          },
+          {
+            "id": "email",
+            "label": "Email cần nâng cấp (nếu nâng chính chủ)",
+            "placeholder": "Bỏ trống nếu chọn cấp tài khoản mới",
+            "style": "Short",
+            "required": false,
+            "maxLength": 150
+          },
+          {
+            "id": "payment",
+            "label": "Phương thức thanh toán",
+            "placeholder": "Chuyển khoản ngân hàng (QR) / Momo",
+            "style": "Short",
+            "required": true,
+            "maxLength": 100
+          },
+          {
+            "id": "note",
+            "label": "Ghi chú thêm (nếu có)",
+            "placeholder": "VD: Số lượng > 1, mã giảm giá, cần gấp...",
+            "style": "Paragraph",
+            "required": false,
+            "maxLength": 500
+          }
+        ]
+      }
+    },
+    "support": {
+      "label": "Support",
+      "buttonStyle": "Primary",
+      "emoji": "🛠️",
+      "channelPrefix": "support",
+      "categoryId": "1575499900127285388",
+      "staffRoleId": "1575499606270148648",
+      "adminOnly": false,
+      "logChannelId": "1575499903159763096",
+      "pingStaff": true,
+      "welcome": {
+        "title": "🛠️ Hướng dẫn nhận hỗ trợ",
+        "description": "Chào {user}, cảm ơn bạn đã liên hệ đội ngũ hỗ trợ!\n\n### 💻 TRUNG TÂM HỖ TRỢ LẬP TRÌNH (CODE SUPPORT)\n\nChào bạn! Để đội ngũ Mentor/Admin có thể hỗ trợ bạn xử lý vấn đề nhanh và chính xác nhất, vui lòng cung cấp đầy đủ các thông tin theo mẫu dưới đây:\n\n> **1. Ngôn ngữ / Công nghệ sử dụng:** (VD: Python, C++, JS/React, SQL, Linux...)\n> **2. Mục tiêu bạn đang muốn làm:** (Mô tả ngắn gọn bài toán hoặc chức năng)\n> **3. Vấn đề / Lỗi đang gặp phải:** (Copy đoạn thông báo lỗi hoặc mô tả hành vi sai)\n> **4. Đoạn code liên quan:** (Gửi code bằng định dạng block hoặc link Pastebin/GitHub)\n\n---\n**📌 Mẹo gửi code đẹp & dễ đọc trên Discord:**\n* Sử dụng dấu \\`\\`\\` (3 dấu huyền) ở đầu và cuối đoạn code kèm tên ngôn ngữ để bật màu code. Ví dụ:\n  \\`\\`\\`python\n  print(\"Hello World\")\n  \\`\\`\\`\n* Chụp rõ màn hình Terminal/Console báo lỗi (nếu có) để mọi người dễ khoanh vùng nguyên nhân.\n\nStaff sẽ tiếp nhận và phản hồi cho bạn sớm nhất có thể.",
+        "color": "#5865f2",
+        "imageUrl": "",
+        "thumbnailUrl": "",
+        "footerText": "Hỗ trợ kỹ thuật & mặt hàng"
+      },
+      "form": {
+        "enabled": true,
+        "title": "Thông tin cần hỗ trợ",
+        "fields": [
+          {
+            "id": "topic",
+            "label": "Vấn đề liên quan đến gì?",
+            "placeholder": "VD: Lỗi cài đặt, lỗi code, đơn hàng...",
+            "style": "Short",
+            "required": true,
+            "maxLength": 200
+          },
+          {
+            "id": "details",
+            "label": "Mô tả chi tiết vấn đề",
+            "placeholder": "Ghi rõ lỗi bạn gặp phải, thông báo lỗi (nếu có)...",
+            "style": "Paragraph",
+            "required": true,
+            "maxLength": 1000
+          }
+        ]
+      }
+    }
+  }
+}
