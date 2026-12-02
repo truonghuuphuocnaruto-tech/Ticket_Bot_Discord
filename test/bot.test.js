@@ -531,10 +531,11 @@ test('server-theme switches cleanly between terminal -> cyber -> minimal -> rest
     });
     assert.equal(r1.failed.length, 0);
     assert.equal(r1.created.length, 2);
-    assert.equal(channelsMap.get('c-voice').name, '⚡ // VOICE-TERMINAL');
-    assert.equal(channelsMap.get('c-team').name, '👥┃pair-programming');
-    assert.equal(channelsMap.get('c-py-code').name, '⌨️┃py-code');
-    assert.equal(channelsMap.get('c-cpp-code').name, '⌨️┃cpp-code');
+    assert.equal(channelsMap.get('c-voice').name, '🎙️ // VOICE-TERMINAL');
+    assert.equal(channelsMap.get('c-team').name, '🚀┃pair-programming');
+    assert.equal(channelsMap.get('c-py-code').name, '⚡┃py-code');
+    assert.equal(channelsMap.get('c-cpp').name, '💠 // C-PLUS-PLUS');
+    assert.equal(channelsMap.get('c-cpp-code').name, '💠┃cpp-code');
     assert.equal(channelsMap.get('c-py-prac').name, '🧪┃practice');
 
     // 3. Switch to cyber -> renames cleanly including extra voice rooms, creates 0 duplicates
@@ -544,13 +545,13 @@ test('server-theme switches cleanly between terminal -> cyber -> minimal -> rest
       addExtraVoice: true,
     });
     assert.equal(r2.created.length, 0);
-    assert.equal(channelsMap.get('c-voice').name, '┌── 🎧 VOICE・CODE HUB');
+    assert.equal(channelsMap.get('c-voice').name, '┌── 🎙️ VOICE・CODE HUB');
     assert.equal(channelsMap.get('c-team').name, '├ 🚀・Team::Build');
-    assert.equal(channelsMap.get('c-cpp-code').name, '🧩・cpp-code');
+    assert.equal(channelsMap.get('c-cpp-code').name, '💠・cpp-code');
 
     // 4. Switch to minimal
     await applyServerTheme(fakeGuild, store, { theme: 'minimal', scope: 'voice' });
-    assert.equal(channelsMap.get('c-team').name, '⚡ Team Code');
+    assert.equal(channelsMap.get('c-team').name, '🚀 Team Code');
 
     // 5. Restore original names
     const rRestore = await applyServerTheme(fakeGuild, store, { theme: 'restore', scope: 'all' });
