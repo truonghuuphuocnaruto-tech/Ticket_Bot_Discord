@@ -23,8 +23,9 @@ import {
 import { createHandlers, getEffectiveStaffRoleId, isStaffMember } from '../src/handlers.js';
 import { formatMessagesAsTranscript } from '../src/transcript.js';
 import { buildInviteUrl } from "../src/deploy-commands.js";
-import { PermissionFlagsBits } from "discord.js";
+import { PermissionFlagsBits, ChannelType } from "discord.js";
 import { resolveDiscordToken } from "../src/tokenProvider.js";
+import { applyServerTheme, planThemeChanges } from "../src/themes.js";
 
 function createTempStore() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ticket-bot-test-'));
@@ -148,7 +149,7 @@ test('builders generate valid Discord panel, modals, embeds, and sanitized chann
   }
 });
 
-test('commands definition builds all 8 slash commands cleanly and invite URL is valid', () => {
+test('commands definition builds all 9 slash commands cleanly and invite URL is valid', () => {
   const cmds = buildCommandDefinitions();
   const names = cmds.map((c) => c.name);
   assert.deepEqual(names, [
@@ -160,6 +161,7 @@ test('commands definition builds all 8 slash commands cleanly and invite URL is 
     'ticket-edit-panel',
     'ticket-add',
     'ticket-remove',
+    'server-theme',
   ]);
   const url = buildInviteUrl('123456789012345678');
   assert.match(url, /^https:\/\/discord\.com\/oauth2\/authorize\?/);
@@ -456,6 +458,119 @@ test('resolveStoragePaths switches to writable persistent dir (e.g. FadeHost /da
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('server-theme switches cleanly between terminal -> cyber -> minimal -> restore and handles extra voice rooms', async () => {
+  const { dir, store } = createTempStore();
+  try {
+    const channelData = [
+      { id: 'c-voice', type: ChannelType.GuildCategory, name: 'Voice-Code', parentId: null },
+      { id: 'c-vmusic', type: ChannelType.GuildText, name: '🎵-bot-music', parentId: 'c-voice' },
+      { id: 'c-jtc', type: ChannelType.GuildVoice, name: 'Join to Create', parentId: 'c-voice' },
+      { id: 'c-team', type: ChannelType.GuildVoice, name: 'Team-Code', parentId: 'c-voice' },
+      { id: 'c-time', type: ChannelType.GuildVoice, name: 'code-time', parentId: 'c-voice' },
+      { id: 'c-priv', type: ChannelType.GuildVoice, name: 'Learn-Private', parentId: 'c-voice' },
+      { id: 'c-py', type: ChannelType.GuildCategory, name: 'Python', parentId: null },
+      { id: 'c-py-code', type: ChannelType.GuildText, name: 'chat-code', parentId: 'c-py' },
+      { id: 'c-py-prac', type: ChannelType.GuildForum, name: 'partice', parentId: 'c-py' },
+      { id: 'c-cpp', type: ChannelType.GuildCategory, name: 'C++', parentId: null },
+      { id: 'c-cpp-code', type: ChannelType.GuildText, name: 'chat-code', parentId: 'c-cpp' },
+      { id: 'c-cpp-prac', type: ChannelType.GuildForum, name: 'partice', parentId: 'c-cpp' },
+    ];
+
+    const channelsMap = new Map(
+      channelData.map((raw) => {
+        const ch = {
+          ...raw,
+          setName: async (next) => {
+            ch.name = next;
+          },
+        };
+        return [ch.id, ch];
+      }),
+    );
+
+    let nextId = 100;
+    const fakeGuild = {
+      id: 'guild-theme-1',
+      channels: {
+        fetch: async () => channelsMap,
+        create: async (opts) => {
+          const id = `c-extra-${nextId++}`;
+          const ch = {
+            id,
+            type: opts.type,
+            name: opts.name,
+            parentId: opts.parent ?? null,
+            setName: async (next) => {
+              ch.name = next;
+            },
+          };
+          channelsMap.set(id, ch);
+          return ch;
+        },
+      },
+    };
+
+    // 1. Preview does not mutate channel names
+    const prev = await applyServerTheme(fakeGuild, store, {
+      theme: 'terminal',
+      scope: 'voice',
+      addExtraVoice: true,
+      preview: true,
+    });
+    assert.equal(prev.preview, true);
+    assert.equal(prev.renamed.length, 6);
+    assert.equal(prev.created.length, 2);
+    assert.equal(channelsMap.get('c-team').name, 'Team-Code');
+
+    // 2. Apply terminal on all + create 2 extra voice channels
+    const r1 = await applyServerTheme(fakeGuild, store, {
+      theme: 'terminal',
+      scope: 'all',
+      addExtraVoice: true,
+    });
+    assert.equal(r1.failed.length, 0);
+    assert.equal(r1.created.length, 2);
+    assert.equal(channelsMap.get('c-voice').name, '⚡ // VOICE-TERMINAL');
+    assert.equal(channelsMap.get('c-team').name, '👥┃pair-programming');
+    assert.equal(channelsMap.get('c-py-code').name, '⌨️┃py-code');
+    assert.equal(channelsMap.get('c-cpp-code').name, '⌨️┃cpp-code');
+    assert.equal(channelsMap.get('c-py-prac').name, '🧪┃practice');
+
+    // 3. Switch to cyber -> renames cleanly including extra voice rooms, creates 0 duplicates
+    const r2 = await applyServerTheme(fakeGuild, store, {
+      theme: 'cyber',
+      scope: 'all',
+      addExtraVoice: true,
+    });
+    assert.equal(r2.created.length, 0);
+    assert.equal(channelsMap.get('c-voice').name, '┌── 🎧 VOICE・CODE HUB');
+    assert.equal(channelsMap.get('c-team').name, '├ 🚀・Team::Build');
+    assert.equal(channelsMap.get('c-cpp-code').name, '🧩・cpp-code');
+
+    // 4. Switch to minimal
+    await applyServerTheme(fakeGuild, store, { theme: 'minimal', scope: 'voice' });
+    assert.equal(channelsMap.get('c-team').name, '⚡ Team Code');
+
+    // 5. Restore original names
+    const rRestore = await applyServerTheme(fakeGuild, store, { theme: 'restore', scope: 'all' });
+    assert.equal(rRestore.failed.length, 0);
+    assert.equal(channelsMap.get('c-voice').name, 'Voice-Code');
+    assert.equal(channelsMap.get('c-team').name, 'Team-Code');
+    assert.equal(channelsMap.get('c-py-code').name, 'chat-code');
+    assert.equal(channelsMap.get('c-cpp-code').name, 'chat-code');
+    assert.equal(channelsMap.get('c-py-prac').name, 'partice');
+
+    // Sanity check pure planner (after restore, 2 extra channels are already at their initial terminal names)
+    const planTerminal = planThemeChanges([...channelsMap.values()], { theme: 'terminal', scope: 'voice' });
+    assert.equal(planTerminal.renames.length, 6);
+    const planCyber = planThemeChanges([...channelsMap.values()], { theme: 'cyber', scope: 'voice' });
+    assert.equal(planCyber.renames.length, 8);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 
 
 

@@ -19,6 +19,7 @@ import {
 } from './builders.js';
 import { parseFormFieldsText } from './configStore.js';
 import { generateChannelTranscript } from './transcript.js';
+import { THEME_META, applyServerTheme } from "./themes.js";
 
 export function getEffectiveStaffRoleId(config, type) {
   const ticketCfg = config.tickets?.[type];
@@ -594,6 +595,82 @@ export function createHandlers({ store }) {
 
       case 'ticket-edit-panel': {
         await interaction.showModal(buildEditPanelModal(config));
+        return;
+      }
+
+      case 'server-theme': {
+        const theme = interaction.options.getString('theme', true);
+        const scope = interaction.options.getString('scope') ?? 'voice';
+        const addExtraVoice = interaction.options.getBoolean('add_extra_voice') ?? false;
+        const preview = interaction.options.getBoolean('preview') ?? false;
+        const meta = THEME_META[theme];
+        if (!meta) {
+          await interaction.reply({
+            content: 'Mẫu giao diện không hợp lệ.',
+            flags: MessageFlags.Ephemeral,
+          });
+          return;
+        }
+
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+        const result = await applyServerTheme(interaction.guild, store, {
+          theme,
+          scope,
+          addExtraVoice,
+          preview,
+        });
+
+        const scopeLabel = scope === 'all' ? 'Toàn bộ Server' : 'Chỉ Kênh Thoại (Voice-Code)';
+        const lines = [];
+        if (result.renamed.length > 0) {
+          lines.push(
+            `**${preview ? 'Sẽ đổi tên' : 'Đã đổi tên'} (${result.renamed.length}):**`,
+            ...result.renamed
+              .slice(0, 20)
+              .map((r) => `• \`${r.from}\` → \`${r.to}\``),
+          );
+          if (result.renamed.length > 20) {
+            lines.push(`*...và ${result.renamed.length - 20} kênh khác*`);
+          }
+        }
+        if (result.created.length > 0) {
+          lines.push(
+            '',
+            `**${preview ? 'Sẽ tạo thêm' : 'Đã tạo thêm'} (${result.created.length}):**`,
+            ...result.created.map((c) => `• \`${c.name}\``),
+          );
+        }
+        if (result.failed.length > 0) {
+          lines.push(
+            '',
+            `**⚠️ Không đổi được (${result.failed.length}):**`,
+            ...result.failed
+              .slice(0, 5)
+              .map((f) => `• \`${f.name}\`: ${f.error}`),
+          );
+        }
+        if (lines.length === 0) {
+          lines.push(
+            theme === 'restore'
+              ? 'Không có kênh nào cần khôi phục (tất cả đã ở tên gốc hoặc chưa từng đổi mẫu).'
+              : 'Tất cả kênh khớp đã đang dùng mẫu này rồi!',
+          );
+        }
+
+        const embed = new EmbedBuilder()
+          .setColor(meta.color)
+          .setTitle(
+            `${preview ? '👀 Xem trước' : '🎨 Đã áp dụng'} mẫu: ${meta.label}`,
+          )
+          .setDescription(lines.join('\n').slice(0, 4096))
+          .setFooter({
+            text: preview
+              ? `Phạm vi: ${scopeLabel} • Chạy lại với preview:False để áp dụng`
+              : `Phạm vi: ${scopeLabel} • Lưu ý: Discord giới hạn đổi tên mỗi kênh tối đa 2 lần/10 phút`,
+          });
+
+        await interaction.editReply({ embeds: [embed] });
         return;
       }
 

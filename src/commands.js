@@ -127,6 +127,42 @@ export function buildCommandDefinitions() {
       opt.setName('user').setDescription('Thành viên muốn gỡ').setRequired(true),
     );
 
+  const serverTheme = new SlashCommandBuilder()
+    .setName('server-theme')
+    .setDescription('Đổi giao diện tên kênh thoại / toàn server giữa 3 mẫu phong cách code hoặc khôi phục gốc')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addStringOption((opt) =>
+      opt
+        .setName('theme')
+        .setDescription('Chọn phong cách muốn áp dụng')
+        .setRequired(true)
+        .addChoices(
+          { name: 'Terminal / Dev (Khuyên dùng — ⚡ // ┃)', value: 'terminal' },
+          { name: 'Cyber Tree (Khung cây thư mục — ┌ ├ └)', value: 'cyber' },
+          { name: 'Minimal IDE (Gọn gàng — ▸ ・)', value: 'minimal' },
+          { name: 'Khôi phục tên gốc ban đầu', value: 'restore' },
+        ),
+    )
+    .addStringOption((opt) =>
+      opt
+        .setName('scope')
+        .setDescription('Phạm vi áp dụng (mặc định: chỉ Kênh Thoại)')
+        .addChoices(
+          { name: 'Chỉ Kênh Thoại (Voice-Code)', value: 'voice' },
+          { name: 'Toàn bộ Server (tất cả Category & Kênh)', value: 'all' },
+        ),
+    )
+    .addBooleanOption((opt) =>
+      opt
+        .setName('add_extra_voice')
+        .setDescription('Tạo thêm 2 phòng thoại gợi ý (Deep Focus & AFK)'),
+    )
+    .addBooleanOption((opt) =>
+      opt
+        .setName('preview')
+        .setDescription('Bật True để chỉ xem trước danh sách thay đổi, chưa đổi tên thật'),
+    );
+
   return [
     ticketSetup,
     ticketPanel,
@@ -136,5 +172,6 @@ export function buildCommandDefinitions() {
     ticketEditPanel,
     ticketAdd,
     ticketRemove,
+    serverTheme,
   ].map((cmd) => cmd.toJSON());
 }

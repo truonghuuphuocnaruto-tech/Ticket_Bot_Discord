@@ -7,6 +7,7 @@ export const DEFAULT_STATE_PATH = path.resolve(process.cwd(), 'data/state.json')
 const EMPTY_STATE = {
   counter: 0,
   tickets: {},
+  themes: {},
 };
 
 function atomicWriteJson(filePath, data) {
@@ -94,6 +95,7 @@ export function createConfigStore({
       return {
         counter: Number.isInteger(parsed.counter) ? parsed.counter : 0,
         tickets: parsed.tickets && typeof parsed.tickets === 'object' ? parsed.tickets : {},
+        themes: parsed.themes && typeof parsed.themes === 'object' ? parsed.themes : {},
       };
     } catch {
       return structuredClone(EMPTY_STATE);
@@ -157,6 +159,19 @@ export function createConfigStore({
             !ticket.closed,
         )
         .map(([channelId, ticket]) => ({ channelId, ...ticket }));
+    },
+
+    getThemeState(guildId) {
+      return state.themes?.[guildId] ?? null;
+    },
+
+    setThemeState(guildId, themeData) {
+      if (!state.themes || typeof state.themes !== 'object') {
+        state.themes = {};
+      }
+      state.themes[guildId] = themeData;
+      atomicWriteJson(finalStatePath, state);
+      return themeData;
     },
   };
 }
